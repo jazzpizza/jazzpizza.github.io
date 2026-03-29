@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인디스팟 — 독립영화관 · 독립서점</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm: #ede6d6;
+    --paper: #faf7f2;
+    --ink: #1a1510;
+    --brown: #5c4a32;
+    --rust: #b84c2b;
+    --teal: #2a6b6e;
+    --gold: #c9962a;
+    --muted: #8a7968;
+    --film: #1e1b16;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--film);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 2px solid var(--rust);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--cream);
+    letter-spacing: 0.02em;
+  }
+  .logo span { color: var(--rust); font-style: italic; }
+
+  .header-tagline {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 300;
+  }
+
+  /* ── SEARCH BAR ── */
+  .search-section {
+    background: var(--warm);
+    padding: 1.2rem 2rem;
+    border-bottom: 1px solid #d9cfc0;
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+  .search-input {
+    width: 100%;
+    padding: 0.65rem 1rem 0.65rem 2.6rem;
+    border: 1.5px solid #c8bfad;
+    background: var(--paper);
+    border-radius: 4px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: var(--teal); }
+  .search-input::placeholder { color: var(--muted); }
+
+  .filter-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 0.5rem 1.1rem;
+    border: 1.5px solid #c8bfad;
+    background: var(--paper);
+    border-radius: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .filter-btn:hover { background: var(--warm); border-color: var(--brown); }
+  .filter-btn.active-cinema {
+    background: var(--film);
+    color: var(--cream);
+    border-color: var(--film);
+  }
+  .filter-btn.active-book {
+    background: var(--teal);
+    color: #fff;
+    border-color: var(--teal);
+  }
+
+  .region-select {
+    padding: 0.5rem 1rem;
+    border: 1.5px solid #c8bfad;
+    background: var(--paper);
+    border-radius: 3px;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.82rem;
+    color: var(--brown);
+    cursor: pointer;
+    outline: none;
+    font-weight: 500;
+  }
+
+  /* ── LAYOUT ── */
+  .main-layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    height: calc(100vh - 64px - 62px);
+  }
+
+  /* ── LIST PANEL ── */
+  .list-panel {
+    background: var(--paper);
+    border-right: 1px solid #d9cfc0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .list-header {
+    padding: 1rem 1.2rem 0.7rem;
+    border-bottom: 1px solid #e8e0d2;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 5;
+  }
+  .list-count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    font-weight: 300;
+  }
+  .list-count strong { color: var(--rust); font-weight: 600; }
+
+  .place-card {
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid #ede6d6;
+    cursor: pointer;
+    transition: background 0.15s;
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    animation: fadeIn 0.3s ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .place-card:hover { background: var(--warm); }
+  .place-card.selected { background: #efe8d8; border-left: 3px solid var(--rust); }
+
+  .card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .cinema-icon { background: var(--film); }
+  .book-icon { background: var(--teal); }
+
+  .card-info { flex: 1; }
+  .card-name {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.18rem;
+  }
+  .card-type {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 1px 7px;
+    border-radius: 2px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.3rem;
+  }
+  .type-cinema { background: var(--film); color: var(--cream); }
+  .type-book { background: var(--teal); color: #fff; }
+
+  .card-addr {
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .card-hours {
+    font-size: 0.76rem;
+    color: var(--brown);
+    margin-top: 0.2rem;
+  }
+  .open-badge {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #4caf50;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .closed-badge {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #ccc;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* ── MAP PANEL ── */
+  .map-panel {
+    position: relative;
+    background: #e8e0d0;
+    overflow: hidden;
+  }
+
+  .map-svg-wrap {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* SVG Korea map style */
+  .map-bg {
+    fill: #d6cfc2;
+    stroke: #bdb5a6;
+    stroke-width: 1;
+  }
+  .map-sea { fill: #c8d8e0; }
+  .map-grid line { stroke: #ccc5b8; stroke-width: 0.5; opacity: 0.6; }
+
+  /* Map pins */
+  .map-pin {
+    cursor: pointer;
+    transition: transform 0.2s;
+    transform-origin: center;
+  }
+  .map-pin:hover { transform: scale(1.3); }
+  .map-pin.selected { transform: scale(1.4); }
+
+  .pin-cinema circle { fill: var(--film); stroke: var(--rust); stroke-width: 2; }
+  .pin-book circle { fill: var(--teal); stroke: #fff; stroke-width: 1.5; }
+  .pin-cinema text, .pin-book text { fill: #fff; font-size: 8px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+
+  /* ── DETAIL PANEL ── */
+  .detail-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    border-top: 2px solid var(--rust);
+    padding: 1.2rem 1.5rem;
+    transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 -4px 24px rgba(0,0,0,0.12);
+    max-height: 55%;
+    overflow-y: auto;
+    z-index: 10;
+  }
+  .detail-overlay.open { transform: translateY(0); }
+
+  .detail-close {
+    position: absolute;
+    top: 0.8rem;
+    right: 1rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 1.2rem;
+  }
+  .detail-type-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 2px 9px;
+    border-radius: 2px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    margin-bottom: 0.5rem;
+  }
+  .detail-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+  }
+  .detail-desc {
+    font-size: 0.83rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .detail-item label {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+  .detail-item p {
+    font-size: 0.83rem;
+    color: var(--brown);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .detail-tags {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+  .tag {
+    padding: 3px 10px;
+    background: var(--warm);
+    border: 1px solid #d0c8b8;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    color: var(--brown);
+  }
+
+  /* ── MAP LEGEND ── */
+  .map-legend {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(250,247,242,0.92);
+    border: 1px solid #d0c8b8;
+    border-radius: 4px;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.73rem;
+    backdrop-filter: blur(4px);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    color: var(--brown);
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  /* ── NO RESULTS ── */
+  .no-results {
+    padding: 3rem 1.2rem;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.88rem;
+    line-height: 2;
+  }
+  .no-results .no-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+  /* scrollbar */
+  .list-panel::-webkit-scrollbar { width: 4px; }
+  .list-panel::-webkit-scrollbar-track { background: transparent; }
+  .list-panel::-webkit-scrollbar-thumb { background: #c8bfad; border-radius: 2px; }
+
+  @media (max-width: 700px) {
+    .main-layout { grid-template-columns: 1fr; grid-template-rows: 50vh 1fr; }
+    .map-panel { order: -1; }
+    .list-panel { height: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">인디<span>스팟</span></div>
+  <div class="header-tagline">독립영화관 · 독립서점 · 전국 지도</div>
+</header>
+
+<div class="search-section">
+  <div class="search-wrap">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input class="search-input" id="searchInput" type="text" placeholder="장소 이름, 지역 검색…" oninput="filterPlaces()">
+  </div>
+  <div class="filter-group">
+    <button class="filter-btn active-cinema" id="btn-all" onclick="setFilter('all')">전체</button>
+    <button class="filter-btn" id="btn-cinema" onclick="setFilter('cinema')">🎬 독립영화관</button>
+    <button class="filter-btn" id="btn-book" onclick="setFilter('book')">📚 독립서점</button>
+  </div>
+  <select class="region-select" id="regionSelect" onchange="filterPlaces()">
+    <option value="">전국</option>
+    <option>서울</option>
+    <option>경기</option>
+    <option>인천</option>
+    <option>부산</option>
+    <option>대구</option>
+    <option>광주</option>
+    <option>대전</option>
+    <option>전주</option>
+    <option>강원</option>
+    <option>제주</option>
+  </select>
+</div>
+
+<div class="main-layout">
+  <!-- LIST -->
+  <div class="list-panel">
+    <div class="list-header">
+      <div class="list-count" id="listCount"><strong>0</strong>곳</div>
+    </div>
+    <div id="listContainer"></div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-panel" id="mapPanel">
+    <svg class="map-svg-wrap" viewBox="0 0 500 560" id="mapSvg" xmlns="http://www.w3.org/2000/svg">
+      <!-- Sea background -->
+      <rect width="500" height="560" class="map-sea"/>
+      <!-- Grid lines -->
+      <g class="map-grid">
+        <line x1="100" y1="0" x2="100" y2="560"/>
+        <line x1="200" y1="0" x2="200" y2="560"/>
+        <line x1="300" y1="0" x2="300" y2="560"/>
+        <line x1="400" y1="0" x2="400" y2="560"/>
+        <line x1="0" y1="100" x2="500" y2="100"/>
+        <line x1="0" y1="200" x2="500" y2="200"/>
+        <line x1="0" y1="300" x2="500" y2="300"/>
+        <line x1="0" y1="400" x2="500" y2="400"/>
+        <line x1="0" y1="500" x2="500" y2="500"/>
+      </g>
+      <!-- Simplified Korea outline -->
+      <path class="map-bg" d="
+        M200,30 L230,28 L260,32 L285,45 L300,60 L310,80 L305,100
+        L320,115 L340,110 L360,120 L375,140 L370,160 L380,175
+        L390,195 L385,215 L375,230 L380,250 L370,270
+        L360,290 L350,310 L340,330 L330,350 L320,370
+        L310,390 L295,405 L280,415 L265,425 L250,435
+        L240,450 L230,460 L225,475 L220,490 L215,480
+        L205,465 L195,450 L185,435 L170,420 L155,410
+        L140,400 L130,385 L125,370 L130,355 L140,340
+        L145,325 L135,310 L125,295 L120,280 L115,265
+        L110,250 L105,235 L100,220 L98,205 L100,190
+        L108,175 L115,160 L112,145 L118,130 L125,115
+        L130,100 L128,85 L135,70 L145,55 L160,42 L175,34 Z
+      "/>
+      <!-- Jeju Island -->
+      <ellipse cx="200" cy="528" rx="35" ry="18" class="map-bg"/>
+      <!-- Region labels -->
+      <text x="200" y="130" text-anchor="middle" font-size="11" fill="#8a7968" font-family="Noto Sans KR" font-weight="300">서울·경기</text>
+      <text x="340" y="170" text-anchor="middle" font-size="10" fill="#8a7968" font-family="Noto Sans KR" font-weight="300">강원</text>
+      <text x="175" y="230" text-anchor="middle" font-size="10" fill="#8a7968" font-family="Noto Sans KR" font-weight="300">충청</text>
+      <text x="155" y="360" text-anchor="middle" font-size="10" fill="#8a7968" font-family="Noto Sans KR" font-weight="300">전라</text>
+      <text x="310" y="340" text-anchor="middle" font-size="10" fill="#8a7968" font-family="Noto Sans KR" font-weight="300">경상</text>
+      <text x="200" y="528" text-anchor="middle" font-size="9" fill="#8a7968" font-family="Noto Sans KR" font-weight="300">제주</text>
+      <!-- Pins rendered by JS -->
+      <g id="pinsLayer"></g>
+    </svg>
+
+    <div class="map-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#1e1b16;border:2px solid #b84c2b"></div> 독립영화관</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#2a6b6e"></div> 독립서점</div>
+    </div>
+
+    <!-- Detail overlay -->
+    <div class="detail-overlay" id="detailOverlay">
+      <button class="detail-close" onclick="closeDetail()">✕</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const PLACES = [
+  // 독립영화관
+  { id:1, type:'cinema', name:'인디스페이스', region:'서울', addr:'서울 종로구 인사동길 41-1', phone:'02-738-0366', hours:'11:00–22:00', open:true, desc:'인사동에 자리한 독립·예술영화 전문관. 다양성 영화의 성지.', tags:['단편영화','GV행사','예술영화'], mx:192, my:115 },
+  { id:2, type:'cinema', name:'시네마테크KOFA', region:'서울', addr:'서울 마포구 월드컵북로 400', phone:'02-3153-2060', hours:'10:00–22:00', open:true, desc:'한국영상자료원 산하 시네마테크. 고전·희귀 영화 상영.', tags:['고전영화','회고전','아카이브'], mx:175, my:120 },
+  { id:3, type:'cinema', name:'아트나인', region:'서울', addr:'서울 서초구 강남대로 213', phone:'02-2135-1110', hours:'10:00–23:00', open:true, desc:'강남 예술영화관. 독립·해외 예술영화 중심 상영.', tags:['예술영화','해외독립','GV'], mx:205, my:128 },
+  { id:4, type:'cinema', name:'영화공간주안', region:'인천', addr:'인천 미추홀구 경인로 304', phone:'032-422-3733', hours:'12:00–22:00', open:false, desc:'인천 유일의 독립예술영화 전용관.', tags:['지역영화관','독립영화'], mx:155, my:135 },
+  { id:5, type:'cinema', name:'소풍', region:'부산', addr:'부산 해운대구 해운대로 572', phone:'051-731-7539', hours:'13:00–22:00', open:true, desc:'해운대에 위치한 소규모 독립영화관. 부산국제영화제 상영작.', tags:['BIFF','독립영화','소극장'], mx:320, my:355 },
+  { id:6, type:'cinema', name:'광주극장', region:'광주', addr:'광주 동구 충장로 4', phone:'062-222-2456', hours:'10:00–22:00', open:true, desc:'1935년 개관한 한국 최고(最古) 극장. 독립예술영화 상영.', tags:['근대문화유산','역사','예술영화'], mx:168, my:345 },
+  { id:7, type:'cinema', name:'전주시네마', region:'전주', addr:'전북 전주시 완산구 전주객사3길 22', phone:'063-288-5433', hours:'11:00–22:00', open:true, desc:'전주국제영화제 연계 독립영화관.', tags:['JIFF','독립영화','지역문화'], mx:180, my:320 },
+  { id:8, type:'cinema', name:'대전아트시네마', region:'대전', addr:'대전 중구 대전로 786', phone:'042-226-6066', hours:'12:00–22:00', open:false, desc:'대전 시민 독립·예술영화 전용 공간.', tags:['시민영화관','예술'], mx:215, my:260 },
+
+  // 독립서점
+  { id:9, type:'book', name:'유어마인드', region:'서울', addr:'서울 마포구 잔다리로 33', phone:'02-333-3430', hours:'12:00–20:00', open:true, desc:'독립출판물 전문 서점. 작은 책들의 큰 세계.', tags:['독립출판','진','아트북'], mx:178, my:122 },
+  { id:10, type:'book', name:'스토리지북앤필름', region:'서울', addr:'서울 마포구 월드컵북로 1길 74', phone:'02-303-4577', hours:'13:00–21:00', open:true, desc:'책과 영화를 함께 즐기는 독립서점. 필름 굿즈도 판매.', tags:['영화책','독립출판','굿즈'], mx:175, my:118 },
+  { id:11, type:'book', name:'북티크', region:'서울', addr:'서울 종로구 자하문로 8길 25', phone:'02-732-7820', hours:'11:00–19:00', open:true, desc:'부암동 골목 독립서점. 큐레이션이 독보적.', tags:['큐레이션','에세이','예술'], mx:188, my:112 },
+  { id:12, type:'book', name:'인디고서원', region:'부산', addr:'부산 수영구 수영로 408번길 14', phone:'051-628-2897', hours:'11:00–20:00', open:true, desc:'청소년 인문학 서점. 정의로운 세상을 꿈꾸는 공간.', tags:['인문학','청소년','강연'], mx:318, my:360 },
+  { id:13, type:'book', name:'산책자', region:'전주', addr:'전북 전주시 완산구 경기전길 62', phone:'063-231-7867', hours:'10:00–20:00', open:true, desc:'전주 한옥마을 안 독립서점. 여행책 특화.', tags:['여행','한옥마을','지역책'], mx:178, my:315 },
+  { id:14, type:'book', name:'제주풀무질', region:'제주', addr:'제주시 관덕로 15길 19', phone:'064-757-1121', hours:'11:00–19:00', open:false, desc:'제주 독립서점. 제주 관련 책과 독립출판물 중심.', tags:['제주','독립출판','로컬'], mx:195, my:525 },
+  { id:15, type:'book', name:'책방이음', region:'대구', addr:'대구 중구 동성로2가 86-4', phone:'053-428-7889', hours:'12:00–21:00', open:true, desc:'대구 골목 독립서점. 소설·시 큐레이션 정평.', tags:['소설','시','골목'], mx:285, my:295 },
+  { id:16, type:'book', name:'그대서점', region:'강원', addr:'강원 춘천시 낙원길 37', phone:'033-252-8828', hours:'11:00–19:00', open:true, desc:'춘천 낙원동 소박한 독립서점. 지역 작가 코너 운영.', tags:['지역작가','소박함','춘천'], mx:268, my:145 },
+];
+
+// ── STATE ──────────────────────────────────────────────────────────
+let currentFilter = 'all';
+let selectedId = null;
+let filteredPlaces = [...PLACES];
+
+// ── FILTER ──────────────────────────────────────────────────────────
+function setFilter(f) {
+  currentFilter = f;
+  document.getElementById('btn-all').className = 'filter-btn' + (f==='all' ? ' active-cinema' : '');
+  document.getElementById('btn-cinema').className = 'filter-btn' + (f==='cinema' ? ' active-cinema' : '');
+  document.getElementById('btn-book').className = 'filter-btn' + (f==='book' ? ' active-book' : '');
+  filterPlaces();
+}
+
+function filterPlaces() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const region = document.getElementById('regionSelect').value;
+  filteredPlaces = PLACES.filter(p => {
+    const matchType = currentFilter === 'all' || p.type === currentFilter;
+    const matchRegion = !region || p.region === region;
+    const matchQ = !q || p.name.toLowerCase().includes(q) || p.addr.toLowerCase().includes(q) || p.tags.some(t => t.includes(q));
+    return matchType && matchRegion && matchQ;
+  });
+  renderList();
+  renderPins();
+}
+
+// ── RENDER LIST ──────────────────────────────────────────────────────
+function renderList() {
+  const container = document.getElementById('listContainer');
+  document.getElementById('listCount').innerHTML = `<strong>${filteredPlaces.length}</strong>곳`;
+  if (!filteredPlaces.length) {
+    container.innerHTML = `<div class="no-results"><div class="no-icon">🔍</div>검색 결과가 없어요.<br>다른 키워드나 지역을 시도해보세요.</div>`;
+    return;
+  }
+  container.innerHTML = filteredPlaces.map((p, i) => `
+    <div class="place-card ${selectedId===p.id?'selected':''}" style="animation-delay:${i*0.04}s" onclick="selectPlace(${p.id})">
+      <div class="card-icon ${p.type==='cinema'?'cinema-icon':'book-icon'}">
+        ${p.type==='cinema' ? '🎬' : '📚'}
+      </div>
+      <div class="card-info">
+        <div class="card-name">${p.name}</div>
+        <span class="card-type ${p.type==='cinema'?'type-cinema':'type-book'}">${p.type==='cinema'?'독립영화관':'독립서점'}</span>
+        <div class="card-addr">${p.region} · ${p.addr.split(' ').slice(2).join(' ')}</div>
+        <div class="card-hours">
+          <span class="${p.open?'open-badge':'closed-badge'}"></span>
+          ${p.open ? '영업중' : '영업종료'} · ${p.hours}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── RENDER PINS ──────────────────────────────────────────────────────
+function renderPins() {
+  const layer = document.getElementById('pinsLayer');
+  // Show all pins but dim ones not in filter
+  layer.innerHTML = PLACES.map(p => {
+    const inFilter = filteredPlaces.includes(p);
+    const isSel = p.id === selectedId;
+    const cls = p.type==='cinema' ? 'pin-cinema' : 'pin-book';
+    return `
+      <g class="map-pin ${cls} ${isSel?'selected':''}" onclick="selectPlace(${p.id})" 
+         opacity="${inFilter?1:0.18}" transform="translate(${p.mx},${p.my})">
+        <circle r="${isSel?9:7}" />
+        <text>${p.type==='cinema'?'▶':'◼'}</text>
+      </g>`;
+  }).join('');
+}
+
+// ── SELECT PLACE ──────────────────────────────────────────────────────
+function selectPlace(id) {
+  selectedId = id;
+  const p = PLACES.find(x => x.id === id);
+  renderList();
+  renderPins();
+  showDetail(p);
+}
+
+function showDetail(p) {
+  const overlay = document.getElementById('detailOverlay');
+  const content = document.getElementById('detailContent');
+  content.innerHTML = `
+    <span class="detail-type-tag ${p.type==='cinema'?'type-cinema':'type-book'}">${p.type==='cinema'?'독립영화관':'독립서점'}</span>
+    <div class="detail-name">${p.name}</div>
+    <div class="detail-desc">${p.desc}</div>
+    <div class="detail-grid">
+      <div class="detail-item">
+        <label>📍 주소</label>
+        <p>${p.addr}</p>
+      </div>
+      <div class="detail-item">
+        <label>📞 연락처</label>
+        <p>${p.phone}</p>
+      </div>
+      <div class="detail-item">
+        <label>🕐 영업시간</label>
+        <p>${p.hours}</p>
+      </div>
+      <div class="detail-item">
+        <label>현재상태</label>
+        <p><span class="${p.open?'open-badge':'closed-badge'}"></span>${p.open?'영업중':'영업종료'}</p>
+      </div>
+    </div>
+    <div class="detail-tags">${p.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+  `;
+  overlay.classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detailOverlay').classList.remove('open');
+  selectedId = null;
+  renderList();
+  renderPins();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+filterPlaces();
+</script>
+</body>
+</html>
